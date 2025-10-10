@@ -9,5 +9,8 @@ const isSidebarOpen = ref(false)
 <template>
   <AppHeader v-model="isSidebarOpen" />
   <AppSidebar v-model="isSidebarOpen" />
-  <router-view />
+
+  <main class=" md:pl-48 bg-studio-50 min-h-[calc(100vh-4rem)]">
+    <router-view />
+  </main>
 </template>

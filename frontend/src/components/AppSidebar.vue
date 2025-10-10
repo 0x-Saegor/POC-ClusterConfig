@@ -17,7 +17,8 @@ const route = useRoute();
     <div
       v-if="isSidebarOpen"
       class="md:hidden fixed left-0 w-48 h-full bg-studio-500 text-white px-4 pt-4 shadow z-30"
-    ></div>
+    >    <h1 class="text-xl font-bold mb-10 drop-shadow-lg">My POC</h1>
+</div>
   </transition>
 </template>
 
