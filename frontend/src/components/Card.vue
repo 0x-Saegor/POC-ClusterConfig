@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { postToAPI } from "../api/api";
+import fr from "../utils/lang/fr.json";
 
 const message = ref("");
 const props = defineProps({
@@ -9,6 +10,12 @@ const props = defineProps({
   id: { type: String, required: true },
   data: { type: Object as () => Record<string, any>, required: true },
 });
+
+console.log(fr)
+
+function getLabel(id: string, key: string): string {
+  return fr[id]?.[key] ?? key;
+}
 
 const inputRefs = ref<Record<string, string>>({});
 
@@ -27,11 +34,10 @@ function updateConfig() {
     }
   });
 }
-
 </script>
 
 <template>
-    <div class="max-w-sm rounded-xl overflow-hidden shadow-2xl mx-4">
+  <div class="w-full rounded-xl overflow-hidden shadow-2xl">
     <div class="px-6 py-4">
       <div class="font-bold text-xl mb-2">{{ title }}</div>
       <p class="text-gray-700 text-base">
@@ -40,21 +46,24 @@ function updateConfig() {
     </div>
     <div>
       <div v-for="entry in Object.entries(props.data)" class="px-6 py-4">
-        <p class="font-semibold">{{ entry[1] }}</p>
+        <p class="font-semibold">{{ getLabel(props.id, entry[0]) }}</p>
         <input
           type="text"
           v-model="inputRefs[entry[0] as string]"
-          class="border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          class="border border-gray-300 rounded w-full py-2 px-3 text-gray-700 bg-gray-100 leading-tight focus:outline-none focus:shadow-outline"
+          :placeholder="entry[1] as string"
         />
       </div>
     </div>
 
-    <button
-      @click="updateConfig"
-      class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded m-4"
-    >
+    <div class="px-6 pb-6">
+      <button
+        @click="updateConfig"
+        class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded cursor-pointer"
+      >
       Update
-    </button>
-    <div class="alert">{{ message }}</div>
+      </button>
+    </div>
+    <div class="px-6 pb-6 text-sm text-gray-600">{{ message }}</div>
   </div>
 </template>

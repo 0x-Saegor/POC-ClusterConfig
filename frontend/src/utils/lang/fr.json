@@ -1,0 +1,17 @@
+{
+  "DNS": {
+    "dns_server": "Serveur DNS principal",
+    "dns_secondary": "Serveur DNS secondaire",
+    "dns_domain": "Domaine DNS"
+  }, 
+    "NTP": {
+        "ntp_server": "Serveur NTP",
+        "ntp_timezone": "Fuseau horaire NTP",
+        "ntp_sync": "Synchronisation NTP"
+    },
+    "DHCP": {
+        "dhcp_range_start": "Début de la plage DHCP",
+        "dhcp_range_end": "Fin de la plage DHCP",
+        "dhcp_lease_time": "Durée du bail DHCP"
+    }
+}
