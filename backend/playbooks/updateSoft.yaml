@@ -1,0 +1,80 @@
+- name: Update web servers
+  hosts: servers
+  become: yes
+  remote_user: root
+
+  vars:
+    local_go_src: "{{ playbook_dir }}/../"
+    local_binary: "{{ local_go_src }}/main"
+    remote_binary: /opt/poc/main
+    service_name: poc
+
+  tasks:
+    - name: Compile Go binary locally (only once)
+      delegate_to: localhost
+      become: no
+      run_once: true
+      shell: |
+        cd {{ local_go_src }}
+        go build -o {{ local_binary }}
+      args:
+        executable: /bin/bash
+      notify: Delete local binary
+
+    - name: Get local binary hash
+      delegate_to: localhost
+      become: no
+      run_once: true
+      stat:
+        path: "{{ local_binary }}"
+        checksum_algorithm: sha256
+      register: local_stat
+
+    - name: Get remote binary hash
+      stat:
+        path: "{{ remote_binary }}"
+        checksum_algorithm: sha256
+      register: remote_stat
+
+    - name: Copy binary if hashes differ or remote binary does not exist
+      copy:
+        src: "{{ local_binary }}"
+        dest: "{{ remote_binary }}"
+        mode: '0755'
+      when: not remote_stat.stat.exists or remote_stat.stat.checksum != local_stat.stat.checksum
+      notify:
+        - Restart binary service
+
+    - name: Ensure systemd service file exists
+      copy:
+        dest: /etc/systemd/system/{{ service_name }}.service
+        content: |
+          [Unit]
+          Description=POC Go Service
+          After=network.target
+
+          [Service]
+          ExecStart={{ remote_binary }}
+          Restart=always
+          User=root
+          WorkingDirectory=/opt/poc
+          Environment=PORT=8080
+
+          [Install]
+          WantedBy=multi-user.target
+      notify: Restart binary service
+
+  handlers:
+    - name: Delete local binary
+      delegate_to: localhost
+      become: no
+      file:
+        path: "{{ local_binary }}"
+        state: absent
+
+    - name: Restart binary service
+      systemd:
+        name: "{{ service_name }}"
+        state: restarted
+        enabled: yes
+        daemon_reload: yes

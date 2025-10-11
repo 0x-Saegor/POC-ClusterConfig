@@ -28,7 +28,7 @@ func CORSMiddleware() gin.HandlerFunc {
 func changeConfig(c *gin.Context) {
 	var params map[string]interface{}
 	if err := c.BindJSON(&params); err != nil {
-		c.JSON(400, gin.H{"error": "Invalid JSON"})
+		c.JSON(400, gin.H{"error": "Invalid JSON, could not parse"})
 		return
 	}
 
