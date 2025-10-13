@@ -1,0 +1,73 @@
+- name: Update NTP configuration cleanly
+  hosts: all
+  become: yes
+  vars:
+    ntp_config_path: "/etc/systemd/timesyncd.conf"
+
+  tasks:
+    - name: Ensure systemd-timesyncd is installed
+      apt:
+        name: systemd-timesyncd
+        state: present
+        update_cache: yes
+
+    - name: Ensure [Time] section exists
+      lineinfile:
+        path: "{{ ntp_config_path }}"
+        line: "[Time]"
+        state: present
+
+    - name: Update NTP parameter
+      lineinfile:
+        path: "{{ ntp_config_path }}"
+        regexp: '^NTP='
+        line: "NTP={{ NTP }}"
+        insertafter: '^\[Time\]'
+
+    - name: Update FallbackNTP parameter
+      lineinfile:
+        path: "{{ ntp_config_path }}"
+        regexp: '^FallbackNTP='
+        line: "FallbackNTP={{ FallbackNTP }}"
+        insertafter: '^NTP='
+
+    - name: Update RootDistanceMaxSec parameter
+      lineinfile:
+        path: "{{ ntp_config_path }}"
+        regexp: '^RootDistanceMaxSec='
+        line: "RootDistanceMaxSec={{ RootDistanceMaxSec }}"
+        insertafter: '^FallbackNTP='
+
+    - name: Update PollIntervalMinSec parameter
+      lineinfile:
+        path: "{{ ntp_config_path }}"
+        regexp: '^PollIntervalMinSec='
+        line: "PollIntervalMinSec={{ PollIntervalMinSec }}"
+        insertafter: '^RootDistanceMaxSec='
+
+    - name: Update PollIntervalMaxSec parameter
+      lineinfile:
+        path: "{{ ntp_config_path }}"
+        regexp: '^PollIntervalMaxSec='
+        line: "PollIntervalMaxSec={{ PollIntervalMaxSec }}"
+        insertafter: '^PollIntervalMinSec='
+
+    - name: Update ConnectionRetrySec parameter
+      lineinfile:
+        path: "{{ ntp_config_path }}"
+        regexp: '^ConnectionRetrySec='
+        line: "ConnectionRetrySec={{ ConnectionRetrySec }}"
+        insertafter: '^PollIntervalMaxSec='
+
+    - name: Update SaveIntervalSec parameter
+      lineinfile:
+        path: "{{ ntp_config_path }}"
+        regexp: '^SaveIntervalSec='
+        line: "SaveIntervalSec={{ SaveIntervalSec }}"
+        insertafter: '^ConnectionRetrySec='
+
+    - name: Restart NTP service
+      systemd:
+        name: systemd-timesyncd
+        state: restarted
+        enabled: yes
