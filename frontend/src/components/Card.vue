@@ -3,6 +3,9 @@ import { ref } from "vue";
 import { postToAPI } from "../api/api";
 import fr from "../utils/lang/fr.json";
 
+type FrType = typeof fr;
+type FrId = keyof FrType;
+
 const message = ref("");
 const props = defineProps({
   title: { type: String, required: true },
@@ -14,7 +17,13 @@ const props = defineProps({
 console.log(fr)
 
 function getLabel(id: string, key: string): string {
-  return fr[id]?.[key] ?? key;
+  if (id in fr) {
+    const section = (fr as FrType)[id as FrId];
+    if (section && key in section) {
+      return section[key as keyof typeof section];
+    }
+  }
+  return key;
 }
 
 const inputRefs = ref<Record<string, string>>({});
@@ -22,9 +31,13 @@ const inputRefs = ref<Record<string, string>>({});
 for (const [key] of Object.entries(props.data)) {
   inputRefs.value[key] = "";
 }
-
 function updateConfig() {
-  const payload = { id: props.id, ...inputRefs.value };
+  const payload: Record<string, any> = { id: props.id };
+  for (const [key, value] of Object.entries(inputRefs.value)) {
+    if (value && value.trim() !== "") {
+      payload[key] = value;
+    }
+  }
   postToAPI("/changeConfig", payload).then(async (res) => {
     try {
       const data = await res.json();

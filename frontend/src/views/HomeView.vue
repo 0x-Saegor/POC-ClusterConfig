@@ -4,28 +4,28 @@ import CardContainer from "../components/CardContainer.vue";
 
 const cards = [
   {
-    title: "Edit DNS Configuration",
-    description: "Modify your DNS server settings.",
+    title: "Modifier la configuration DNS",
+    description: "Modifiez les paramètres de votre serveur DNS.",
     id: "DNS",
     data: {
       dns_server: "8.8.8.8",
       dns_secondary: "8.8.4.4",
-      dns_domain: "example.com",
+      dns_domain: "exemple.com",
     },
   },
   {
-    title: "Edit NTP Configuration",
-    description: "Modify your NTP server settings.",
+    title: "Modifier la configuration NTP",
+    description: "Modifiez les paramètres de votre serveur NTP.",
     id: "NTP",
     data: {
-      ntp_server: "pool.ntp.org",
-      ntp_timezone: "UTC",
-      ntp_sync: true,
+      NTP: "pool.ntp.org",
+      FallbackNTP: "0.debian.pool.ntp.org",
+      ConnectionRetrySec: 30,
     },
   },
   {
-    title: "Edit DHCP Configuration",
-    description: "Modify your DHCP server settings.",
+    title: "Modifier la configuration DHCP",
+    description: "Modifiez les paramètres de votre serveur DHCP.",
     id: "DHCP",
     data: {
       dhcp_range_start: "192.168.1.100",
@@ -34,6 +34,7 @@ const cards = [
     },
   },
 ];
+
 </script>
 
 <template>

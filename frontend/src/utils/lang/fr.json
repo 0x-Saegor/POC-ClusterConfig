@@ -5,9 +5,9 @@
     "dns_domain": "Domaine DNS"
   }, 
     "NTP": {
-        "ntp_server": "Serveur NTP",
-        "ntp_timezone": "Fuseau horaire NTP",
-        "ntp_sync": "Synchronisation NTP"
+        "NTP": "Serveur NTP",
+        "FallbackNTP": "Serveur NTP de secours",
+        "ConnectionRetrySec": "Temps de reconnexion (sec)"
     },
     "DHCP": {
         "dhcp_range_start": "Début de la plage DHCP",

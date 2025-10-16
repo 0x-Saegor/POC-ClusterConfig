@@ -8,6 +8,10 @@
     local_binary: "{{ local_go_src }}/main"
     remote_binary: /opt/poc/main
     service_name: poc
+    local_frontend_src: "{{ local_go_src }}/../frontend"
+    local_frontend_dist: "{{ local_frontend_src }}/dist"
+    local_frontend_tar: "{{ local_frontend_src }}/dist.tar.gz"
+    remote_static: /opt/poc/static
 
   tasks:
     - name: Compile Go binary locally (only once)
@@ -44,6 +48,69 @@
       when: not remote_stat.stat.exists or remote_stat.stat.checksum != local_stat.stat.checksum
       notify:
         - Restart binary service
+
+    - name: Build frontend locally
+      delegate_to: localhost
+      become: no
+      run_once: true
+      shell: |
+        set -e
+        cd {{ local_frontend_src }}
+        # install dependencies (use npm ci if package-lock exists)
+        if [ -f package-lock.json ]; then
+          npm ci
+        else
+          npm install
+        fi
+        npm run build
+      args:
+        executable: /bin/bash
+
+    - name: Create tarball of frontend dist (local)
+      delegate_to: localhost
+      become: no
+      run_once: true
+      shell: |
+        set -e
+        cd {{ local_frontend_src }}
+        rm -f {{ local_frontend_tar }}
+        tar -czf {{ local_frontend_tar }} -C {{ local_frontend_src }} dist
+      args:
+        executable: /bin/bash
+
+    - name: Copy frontend tarball to remote
+      copy:
+        src: "{{ local_frontend_tar }}"
+        dest: "/tmp/dist.tar.gz"
+        mode: '0644'
+
+    - name: Ensure remote static directory exists (clean)
+      file:
+        path: "{{ remote_static }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Extract frontend tarball to remote static directory
+      become: yes
+      shell: |
+        set -e
+        tar -xzf /tmp/dist.tar.gz -C {{ remote_static }} --strip-components=1
+      args:
+        executable: /bin/bash
+
+    - name: Remove remote frontend tarball
+      file:
+        path: /tmp/dist.tar.gz
+        state: absent
+
+    - name: Remove local frontend tarball (delegate)
+      delegate_to: localhost
+      become: no
+      file:
+        path: "{{ local_frontend_tar }}"
+        state: absent
 
     - name: Ensure systemd service file exists
       copy:

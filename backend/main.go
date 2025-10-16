@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os/exec"
 
 	"github.com/gin-gonic/gin"
 )
@@ -33,13 +34,39 @@ func changeConfig(c *gin.Context) {
 	}
 
 	var dataToString string
-
 	for key, value := range params {
 		dataToString += fmt.Sprintf("%s: %v\n", key, value)
 	}
 
 	fmt.Println("Received configuration change request with parameters:")
 	fmt.Println(dataToString)
+
+	if id, ok := params["id"].(string); ok && id == "NTP" {
+		extraVars := ""
+		for key, value := range params {
+			if key == "id" {
+				continue
+			}
+			extraVars += fmt.Sprintf("%s=%v ", key, value)
+		}
+		cmd := exec.Command("ansible-playbook", "./playbooks/updateNTP.yaml", "-i", "./inventory/hosts.yaml", "--extra-vars", extraVars)
+		output, err := cmd.CombinedOutput()
+		if err != nil {
+			c.JSON(500, gin.H{
+				"status":  "error",
+				"message": fmt.Sprintf("Failed to run NTP playbook: %v", err),
+				"output":  string(output),
+			})
+			return
+		}
+		c.JSON(200, gin.H{
+			"status":   "success",
+			"message":  "NTP playbook executed",
+			"output":   string(output),
+			"received": params,
+		})
+		return
+	}
 
 	data := map[string]interface{}{
 		"status":   "success",
@@ -54,11 +81,16 @@ func main() {
 	router.Use(CORSMiddleware())
 
 	router.POST("/changeConfig", changeConfig)
-	// router.Use(static.Serve("/", static.LocalFile("static", false)))
+	// router.Use(static.Serve("/", static.LocalFile("./static", false)))
 	// router.NoRoute(func(c *gin.Context) {
 	// 	c.File("./static/index.html")
 	// })
 
+	// fmt.Println("Starting server on 0.0.0.0:8080 (reachable from LAN), frontend served from ./static")
+	// router.Run("0.0.0.0:8080")
+
+	// Local development
 	fmt.Println("Starting server on localhost:8080")
 	router.Run("localhost:8080")
+
 }

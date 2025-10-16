@@ -11,11 +11,13 @@
         state: present
         update_cache: yes
 
-    - name: Ensure [Time] section exists
+    - name: Ensure [Time] section exists (only if a change is requested)
       lineinfile:
         path: "{{ ntp_config_path }}"
         line: "[Time]"
         state: present
+        create: yes
+      when: NTP is defined or FallbackNTP is defined or RootDistanceMaxSec is defined or PollIntervalMinSec is defined or PollIntervalMaxSec is defined or ConnectionRetrySec is defined or SaveIntervalSec is defined
 
     - name: Update NTP parameter
       lineinfile:
@@ -23,6 +25,7 @@
         regexp: '^NTP='
         line: "NTP={{ NTP }}"
         insertafter: '^\[Time\]'
+      when: NTP is defined
 
     - name: Update FallbackNTP parameter
       lineinfile:
@@ -30,6 +33,7 @@
         regexp: '^FallbackNTP='
         line: "FallbackNTP={{ FallbackNTP }}"
         insertafter: '^NTP='
+      when: FallbackNTP is defined
 
     - name: Update RootDistanceMaxSec parameter
       lineinfile:
@@ -37,6 +41,7 @@
         regexp: '^RootDistanceMaxSec='
         line: "RootDistanceMaxSec={{ RootDistanceMaxSec }}"
         insertafter: '^FallbackNTP='
+      when: RootDistanceMaxSec is defined
 
     - name: Update PollIntervalMinSec parameter
       lineinfile:
@@ -44,6 +49,7 @@
         regexp: '^PollIntervalMinSec='
         line: "PollIntervalMinSec={{ PollIntervalMinSec }}"
         insertafter: '^RootDistanceMaxSec='
+      when: PollIntervalMinSec is defined
 
     - name: Update PollIntervalMaxSec parameter
       lineinfile:
@@ -51,6 +57,7 @@
         regexp: '^PollIntervalMaxSec='
         line: "PollIntervalMaxSec={{ PollIntervalMaxSec }}"
         insertafter: '^PollIntervalMinSec='
+      when: PollIntervalMaxSec is defined
 
     - name: Update ConnectionRetrySec parameter
       lineinfile:
@@ -58,6 +65,7 @@
         regexp: '^ConnectionRetrySec='
         line: "ConnectionRetrySec={{ ConnectionRetrySec }}"
         insertafter: '^PollIntervalMaxSec='
+      when: ConnectionRetrySec is defined
 
     - name: Update SaveIntervalSec parameter
       lineinfile:
@@ -65,9 +73,11 @@
         regexp: '^SaveIntervalSec='
         line: "SaveIntervalSec={{ SaveIntervalSec }}"
         insertafter: '^ConnectionRetrySec='
+      when: SaveIntervalSec is defined
 
-    - name: Restart NTP service
+    - name: Restart NTP service (only when changes requested)
       systemd:
         name: systemd-timesyncd
         state: restarted
         enabled: yes
+      when: NTP is defined or FallbackNTP is defined or RootDistanceMaxSec is defined or PollIntervalMinSec is defined or PollIntervalMaxSec is defined or ConnectionRetrySec is defined or SaveIntervalSec is defined

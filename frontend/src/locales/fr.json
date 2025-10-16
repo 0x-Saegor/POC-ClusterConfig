@@ -10,9 +10,9 @@
     "NTP": {
       "title": "Modifier la configuration NTP",
       "description": "Modifiez les paramètres de votre serveur NTP.",
-      "ntp_server": "Serveur NTP",
-      "ntp_timezone": "Fuseau horaire NTP",
-      "ntp_sync": "Synchronisation NTP"
+      "NTP": "Serveur NTP",
+      "FallbackNTP": "Serveur NTP de secours",
+      "SaveIntervalSec": "Intervalle de sauvegarde (sec)"
     },
     "DHCP": {
       "title": "Modifier la configuration DHCP",
