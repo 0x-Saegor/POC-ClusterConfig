@@ -7,6 +7,7 @@ const cards = [
     title: "Modifier la configuration DNS",
     description: "Modifiez les paramètres de votre serveur DNS.",
     id: "DNS",
+    size: "simple",
     data: {
       dns_server: "8.8.8.8",
       dns_secondary: "8.8.4.4",
@@ -17,10 +18,15 @@ const cards = [
     title: "Modifier la configuration NTP",
     description: "Modifiez les paramètres de votre serveur NTP.",
     id: "NTP",
+    size: "double",
     data: {
-      NTP: "pool.ntp.org",
-      FallbackNTP: "0.debian.pool.ntp.org",
+      NTP: "test.com",
+      FallbackNTP: "0.debian.ntp.org",
+      RootDistanceMaxSec: 5,
+      PollIntervalMinSec: 32,
+      PollIntervalMaxSec: 2048,
       ConnectionRetrySec: 30,
+      SaveIntervalSec: 30
     },
   },
   {
@@ -46,6 +52,7 @@ const cards = [
       :description="card.description"
       :id="card.id"
       :data="card.data"
+      :size="card.size"
     />
   </CardContainer>
 </template>

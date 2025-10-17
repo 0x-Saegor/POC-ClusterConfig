@@ -1,0 +1,51 @@
+- name: Update DNS configuration cleanly
+  hosts: all
+  become: yes
+  vars:
+    dns_config_path: "/etc/systemd/resolved.conf"
+
+  tasks:
+    - name: Ensure systemd-resolved is installed
+      apt:
+        name: systemd-resolved
+        state: present
+        update_cache: yes
+
+    - name: Ensure [Resolve] section exists (only if a change is requested)
+      lineinfile:
+        path: "{{ dns_config_path }}"
+        line: "[Resolve]"
+        state: present
+        create: yes
+      when: DNS is defined or FallbackDNS is defined or Domains is defined
+
+    - name: Update DNS parameter
+      lineinfile:
+        path: "{{ dns_config_path }}"
+        regexp: '^DNS='
+        line: "DNS={{ DNS }}"
+        insertafter: '^\[Resolve\]'
+      when: DNS is defined
+
+    - name: Update FallbackDNS parameter
+      lineinfile:
+        path: "{{ dns_config_path }}"
+        regexp: '^FallbackDNS='
+        line: "FallbackDNS={{ FallbackDNS }}"
+        insertafter: '^DNS='
+      when: FallbackDNS is defined
+
+    - name: Update Domains parameter
+      lineinfile:
+        path: "{{ dns_config_path }}"
+        regexp: '^Domains='
+        line: "Domains={{ Domains }}"
+        insertafter: '^FallbackDNS='
+      when: Domains is defined
+
+    - name: Restart DNS service (only when changes requested)
+      systemd:
+        name: systemd-resolved
+        state: restarted
+        enabled: yes
+      when: DNS is defined or FallbackDNS is defined or Domains is defined
