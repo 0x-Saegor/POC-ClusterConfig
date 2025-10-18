@@ -23,7 +23,7 @@
       lineinfile:
         path: "{{ dns_config_path }}"
         regexp: '^DNS='
-        line: "DNS={{ DNS }}"
+        line: "DNS={{ DNS if DNS is string else (DNS | join(' ')) }}"
         insertafter: '^\[Resolve\]'
       when: DNS is defined
 
@@ -31,7 +31,7 @@
       lineinfile:
         path: "{{ dns_config_path }}"
         regexp: '^FallbackDNS='
-        line: "FallbackDNS={{ FallbackDNS }}"
+        line: "FallbackDNS={{ FallbackDNS if FallbackDNS is string else (FallbackDNS | join(' ')) }}"
         insertafter: '^DNS='
       when: FallbackDNS is defined
 
@@ -39,7 +39,7 @@
       lineinfile:
         path: "{{ dns_config_path }}"
         regexp: '^Domains='
-        line: "Domains={{ Domains }}"
+        line: "Domains={{ Domains if Domains is string else (Domains | join(' ')) }}"
         insertafter: '^FallbackDNS='
       when: Domains is defined
 

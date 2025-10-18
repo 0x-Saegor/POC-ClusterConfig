@@ -19,19 +19,19 @@
         create: yes
       when: NTP is defined or FallbackNTP is defined or RootDistanceMaxSec is defined or PollIntervalMinSec is defined or PollIntervalMaxSec is defined or ConnectionRetrySec is defined or SaveIntervalSec is defined
 
-    - name: Update NTP parameter
+    - name: Update NTP parameter (supports single value or list)
       lineinfile:
         path: "{{ ntp_config_path }}"
         regexp: '^NTP='
-        line: "NTP={{ NTP }}"
+        line: "NTP={{ (NTP | join(' ')) if (NTP is iterable and (NTP is not string)) else (NTP | default('')) }}"
         insertafter: '^\[Time\]'
       when: NTP is defined
 
-    - name: Update FallbackNTP parameter
+    - name: Update FallbackNTP parameter (supports single value or list)
       lineinfile:
         path: "{{ ntp_config_path }}"
         regexp: '^FallbackNTP='
-        line: "FallbackNTP={{ FallbackNTP }}"
+        line: "FallbackNTP={{ (FallbackNTP | join(' ')) if (FallbackNTP is iterable and (FallbackNTP is not string)) else (FallbackNTP | default('')) }}"
         insertafter: '^NTP='
       when: FallbackNTP is defined
 

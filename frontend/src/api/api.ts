@@ -13,3 +13,18 @@ export async function postToAPI(endpoint: string, data: unknown): Promise<Respon
         body: JSON.stringify(payload),
     });
 }
+
+export async function checkAPI(): Promise<boolean> {
+    try {
+        const url = `http://localhost:8080/online`;
+        const response = await fetch(url, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        return response.ok;
+    } catch (e) {
+        return false;
+    }
+}

@@ -12,6 +12,6 @@
   grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
   gap: 1rem;
   align-items: start;
-  padding: 2rem 0 0 2rem;
+  padding: 2rem;
 }
 </style>

@@ -5,6 +5,7 @@ import fr from "../utils/lang/fr.json";
 
 type FrType = typeof fr;
 type FrId = keyof FrType;
+let loading = ref(false);
 
 const message = ref("");
 const props = defineProps({
@@ -15,7 +16,6 @@ const props = defineProps({
   size: { type: String, required: false },
 });
 
-console.log(fr)
 
 function getLabel(id: string, key: string): string {
   if (id in fr) {
@@ -46,6 +46,7 @@ function updateConfig() {
     } catch (e) {
       message.value = `OK (${res.status})`;
     }
+    loading.value = false;
   });
 }
 
@@ -79,12 +80,22 @@ const fieldsGridClass = computed(() => (props.size === 'double' ? 'grid md:grid-
 
     <div class="px-6 pb-6">
       <button
-        @click="updateConfig"
+        @click="() => { updateConfig(); loading = true; }"
         class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded cursor-pointer"
       >
         Update
       </button>
+
+      <div class="mt-2">
+        <span v-if="loading" class="inline-flex items-center space-x-2 text-sm text-gray-700">
+          <svg class="animate-spin h-5 w-5 text-blue-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+          </svg>
+          <span>Loading...</span>
+        </span>
+        <span v-else class="text-sm text-gray-600">{{ message }}</span>
+      </div>
     </div>
-    <div class="px-6 pb-6 text-sm text-gray-600">{{ message }}</div>
   </div>
 </template>

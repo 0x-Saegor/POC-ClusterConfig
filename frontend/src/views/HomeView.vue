@@ -5,13 +5,13 @@ import CardContainer from "../components/CardContainer.vue";
 const cards = [
   {
     title: "Modifier la configuration DNS",
-    description: "Modifiez les paramètres de votre serveur DNS.",
+    description: "Modifiez les serveurs DNS, le serveur de secours et les domaines de recherche.",
     id: "DNS",
     size: "simple",
     data: {
-      dns_server: "8.8.8.8",
-      dns_secondary: "8.8.4.4",
-      dns_domain: "exemple.com",
+      DNS: "8.8.8.8",
+      FallbackDNS: "8.8.4.4",
+      Domains: ["exemple.com", "local"],
     },
   },
   {
