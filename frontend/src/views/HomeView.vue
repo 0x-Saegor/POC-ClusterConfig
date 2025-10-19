@@ -30,13 +30,16 @@ const cards = [
     },
   },
   {
-    title: "Modifier la configuration DHCP",
-    description: "Modifiez les paramètres de votre serveur DHCP.",
-    id: "DHCP",
+    title: "Configurer le pare-feu (UFW)",
+    description: "Définissez les politiques par défaut et les ports autorisés/refusés.",
+    id: "UFW",
+    size: "double",
     data: {
-      dhcp_range_start: "192.168.1.100",
-      dhcp_range_end: "192.168.1.200",
-      dhcp_lease_time: "24h",
+      ufw_enable: "true",
+      ufw_default_incoming: "deny",
+      ufw_default_outgoing: "allow",
+      ufw_allow_ports: "22,8080",
+      ufw_deny_ports: ""
     },
   },
 ];

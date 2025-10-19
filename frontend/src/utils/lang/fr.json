@@ -3,19 +3,28 @@
     "dns_server": "Serveur DNS principal",
     "dns_secondary": "Serveur DNS secondaire",
     "dns_domain": "Domaine DNS"
-  }, 
-    "NTP": {
-        "NTP": "Serveur NTP",
-        "FallbackNTP": "Serveur NTP de secours",
-        "ConnectionRetrySec": "Temps de reconnexion (sec)",
-        "RootDistanceMaxSec": "Distance racine max (sec)",
-        "PollIntervalMinSec": "Intervalle de sondage min (sec)",
-        "PollIntervalMaxSec": "Intervalle de sondage max (sec)",
-        "SaveIntervalSec": "Intervalle de sauvegarde (sec)"
-    },
-    "DHCP": {
-        "dhcp_range_start": "Début de la plage DHCP",
-        "dhcp_range_end": "Fin de la plage DHCP",
-        "dhcp_lease_time": "Durée du bail DHCP"
-    }
+  },
+  "NTP": {
+    "NTP": "Serveur NTP",
+    "FallbackNTP": "Serveur NTP de secours",
+    "ConnectionRetrySec": "Temps de reconnexion (sec)",
+    "RootDistanceMaxSec": "Distance racine max (sec)",
+    "PollIntervalMinSec": "Intervalle de sondage min (sec)",
+    "PollIntervalMaxSec": "Intervalle de sondage max (sec)",
+    "SaveIntervalSec": "Intervalle de sauvegarde (sec)"
+  },
+  "DHCP": {
+    "dhcp_range_start": "Début de la plage DHCP",
+    "dhcp_range_end": "Fin de la plage DHCP",
+    "dhcp_lease_time": "Durée du bail DHCP"
+  },
+  "UFW": {
+    "title": "Pare-feu UFW",
+    "description": "Règles du pare-feu et politiques par défaut.",
+    "ufw_enable": "Activer UFW (true/false)",
+    "ufw_default_incoming": "Politique entrante par défaut (deny/allow)",
+    "ufw_default_outgoing": "Politique sortante par défaut (allow/deny)",
+    "ufw_allow_ports": "Autoriser ces ports (séparés par des virgules, ne jamais enlever 22 et 8080)",
+    "ufw_deny_ports": "Refuser ces ports (séparés par des virgules)"
+  }
 }

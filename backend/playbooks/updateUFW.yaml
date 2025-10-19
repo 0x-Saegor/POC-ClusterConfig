@@ -1,0 +1,87 @@
+- name: Update UFW from form
+  hosts: all
+  become: yes
+  collections:
+    - community.general
+    
+  tasks:
+    - name: Ensure ufw is installed
+      apt:
+        name: ufw
+        state: present
+        update_cache: yes
+
+    - name: Reset UFW but keep SSH
+      shell: ufw --force reset && ufw allow 22/tcp && ufw allow 8080
+      changed_when: true
+      notify: reload ufw
+
+    - name: Normalize ufw_allow_ports (string)
+      set_fact:
+        ufw_allow_ports_list: "{{ (ufw_allow_ports | default('') | string).split(',') | map('trim') | reject('equalto','') | list }}"
+      when: ufw_allow_ports is defined and ufw_allow_ports is string
+
+    - name: Normalize ufw_allow_ports (list)
+      set_fact:
+        ufw_allow_ports_list: "{{ (ufw_allow_ports | default([])) | list | map('string') | map('trim') | reject('equalto','') | list }}"
+      when: ufw_allow_ports is defined and ufw_allow_ports is not string
+
+    - name: Normalize ufw_deny_ports (string)
+      set_fact:
+        ufw_deny_ports_list: "{{ (ufw_deny_ports | default('') | string).split(',') | map('trim') | reject('equalto','') | list }}"
+      when: ufw_deny_ports is defined and ufw_deny_ports is string
+
+    - name: Normalize ufw_deny_ports (list)
+      set_fact:
+        ufw_deny_ports_list: "{{ (ufw_deny_ports | default([])) | list | map('string') | map('trim') | reject('equalto','') | list }}"
+      when: ufw_deny_ports is defined and ufw_deny_ports is not string
+
+    - name: Build allow rules
+      set_fact:
+        ufw_allow_rules: "{{ (ufw_allow_ports_list | default([])) | map('regex_replace','\\s+','') | map('split','/') | list }}"
+
+    - name: Build deny rules
+      set_fact:
+        ufw_deny_rules: "{{ (ufw_deny_ports_list | default([])) | map('regex_replace','\\s+','') | map('split','/') | list }}"
+
+    - name: Set default incoming policy
+      community.general.ufw:
+        direction: incoming
+        policy: "{{ ufw_default_incoming }}"
+      when: ufw_default_incoming is defined
+      notify: reload ufw
+
+    - name: Set default outgoing policy
+      community.general.ufw:
+        direction: outgoing
+        policy: "{{ ufw_default_outgoing }}"
+      when: ufw_default_outgoing is defined
+      notify: reload ufw
+
+    - name: Allow listed ports
+      community.general.ufw:
+        rule: allow
+        port: "{{ item }}"
+      loop: "{{ ufw_allow_ports_list | default([]) }}"
+      when: (ufw_allow_ports_list | default([])) | length > 0
+      notify: reload ufw
+
+    - name: Deny listed ports
+      community.general.ufw:
+        rule: deny
+        port: "{{ item }}"
+      loop: "{{ ufw_deny_ports_list | default([]) }}"
+      when: (ufw_deny_ports_list | default([])) | length > 0
+      notify: reload ufw
+
+
+    - name: Enable or disable UFW
+      community.general.ufw:
+        state: "{{ (ufw_enable | bool) | ternary('enabled','disabled') }}"
+      when: ufw_enable is defined
+      notify: reload ufw
+
+  handlers:
+    - name: reload ufw
+      community.general.ufw:
+        state: reloaded
