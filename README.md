@@ -1,8 +1,9 @@
 # Informations
+Ce dépôt contient un Proof of Concept (POC) permettant de configurer et synchroniser plusieurs machines virtuelles via un backend en Golang, un frontend en VueJS et l’orchestration avec Ansible.
 
 Le backend (si lancé en local) doit être lancé sous linux ou WSL. L'hôte doit avoir golang et nodejs ainsi qu'ansible.
 
-**Logins des VM : root:root / arthur:arthur (root accessible en ssh)** 
+**Logins des VM** 
 
 Une fois les machines virtuelles lancées il faut s'assurer que les IPs sont les même que celles inscrites ici.
 Pour ça tapez `ip a` sur chacune des machines virtuelles.
@@ -59,3 +60,4 @@ Une fois entré yes Ansible marchera. Si les IP n'ont pas changé ça ne posera 
     root@192.168.1.22's password:
     root@vmpoc2:~# exit
     ```
+
