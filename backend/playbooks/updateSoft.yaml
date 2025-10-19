@@ -14,6 +14,18 @@
     remote_static: /opt/poc/static
 
   tasks:
+    - name: Copy inventory folder to remote
+      copy:
+        src: "{{ playbook_dir }}/../inventory/"
+        dest: /opt/poc/inventory/
+        mode: '0644'
+
+    - name: Copy playbooks folder to remote
+      copy:
+        src: "{{ playbook_dir }}/"
+        dest: /opt/poc/playbooks/
+        mode: '0644'
+
     - name: Compile Go binary locally (only once)
       delegate_to: localhost
       become: no

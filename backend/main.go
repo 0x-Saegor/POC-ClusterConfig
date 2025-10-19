@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os/exec"
 
+	"github.com/gin-contrib/static"
 	"github.com/gin-gonic/gin"
 )
 
@@ -87,16 +88,16 @@ func main() {
 			"message": "API is reachable",
 		})
 	})
-	// router.Use(static.Serve("/", static.LocalFile("./static", false)))
-	// router.NoRoute(func(c *gin.Context) {
-	// 	c.File("./static/index.html")
-	// })
+	router.Use(static.Serve("/", static.LocalFile("./static", false)))
+	router.NoRoute(func(c *gin.Context) {
+		c.File("./static/index.html")
+	})
 
-	// fmt.Println("Starting server on 0.0.0.0:8080 (reachable from LAN), frontend served from ./static")
-	// router.Run("0.0.0.0:8080")
+	fmt.Println("Starting server on 0.0.0.0:8080 (reachable from LAN), frontend served from ./static")
+	router.Run("0.0.0.0:8080")
 
-	// Local development
-	fmt.Println("Starting server on localhost:8080")
-	router.Run("localhost:8080")
+	// // Local development
+	// fmt.Println("Starting server on localhost:8080")
+	// router.Run("localhost:8080")
 
 }

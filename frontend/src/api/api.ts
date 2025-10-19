@@ -1,6 +1,6 @@
 export async function postToAPI(endpoint: string, data: unknown): Promise<Response> {
     const normalized = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
-    const url = `http://localhost:8080${normalized}`;
+    const url = `${normalized}`;
 
     // Convert Map payloads to plain objects for proper JSON serialization
     const payload = data instanceof Map ? Object.fromEntries(Array.from(data.entries())) : (data ?? {});
@@ -16,7 +16,7 @@ export async function postToAPI(endpoint: string, data: unknown): Promise<Respon
 
 export async function checkAPI(): Promise<boolean> {
     try {
-        const url = `http://localhost:8080/online`;
+        const url = `/online`;
         const response = await fetch(url, {
             method: 'GET',
             headers: {
