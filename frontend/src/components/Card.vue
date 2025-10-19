@@ -39,7 +39,7 @@ function updateConfig() {
       payload[key] = value;
     }
   }
-  postToAPI("/changeConfig", payload).then(async (res) => {
+  postToAPI(payload).then(async (res) => {
     try {
       const data = await res.json();
       message.value = data.message ?? JSON.stringify(data);
